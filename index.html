@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>FIBA 1:1 FPV 籃球模擬器 — 旗艦最終版</title>
+  <title>FIBA 1:1 FPV 籃球模擬器 — 深度擬真旗艦版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -13,7 +13,6 @@
     #game-container { position: fixed; inset: 0; width: 100vw; height: 100vh; }
     canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-    /* Broadcast-Grade Minimal Glass */
     .hud-pill {
       background: rgba(8, 11, 17, 0.72);
       backdrop-filter: blur(18px);
@@ -29,7 +28,6 @@
     .menu-btn:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.25); }
     .menu-btn.active { background: rgba(249, 115, 22, 0.18); border-color: rgba(249, 115, 22, 0.65); color: #fdba74; }
 
-    /* Action Buttons */
     .btn-shoot {
       background: linear-gradient(145deg, #ea580c, #9a3412);
       border: 2px solid rgba(255, 237, 213, 0.55);
@@ -47,7 +45,6 @@
     }
     .btn-sec:active, .btn-sec.charging { transform: scale(0.91); background: rgba(30, 41, 59, 0.9); }
 
-    /* Joystick */
     #joystick-base {
       width: 112px; height: 112px; border-radius: 50%;
       background: rgba(8, 11, 17, 0.45);
@@ -64,7 +61,6 @@
       pointer-events: none;
     }
 
-    /* Crosshair */
     #crosshair {
       position: fixed; top: 50%; left: 50%; width: 22px; height: 22px;
       transform: translate(-50%, -50%); pointer-events: none; z-index: 15; opacity: 0.7;
@@ -88,10 +84,10 @@
     }
     .callout-anim { animation: calloutPop 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Toggle Switch */
-    .switch { position: relative; width: 42px; height: 22px; background: rgba(255,255,255,0.14); border-radius: 99px; cursor: pointer; transition: background 0.2s; }
+    .switch { position: relative; width: 42px; height: 22px; background: rgba(255,255,255,0.14); border-radius: 99px; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
     .switch.on { background: #ea580c; }
-    .switch.on.cheat { background: #dc2626; }
+    .switch.on.soft { background: #0284c7; }
+    .switch.on.god { background: #dc2626; }
     .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
     .switch.on::after { transform: translateX(20px); }
 
@@ -105,7 +101,7 @@
   <div id="game-container"></div>
   <div id="crosshair"><div class="dot"></div></div>
 
-  <!-- Clean Minimal Broadcast HUD -->
+  <!-- Minimal HUD -->
   <div class="fixed top-0 left-0 right-0 z-20 pointer-events-none safe-top safe-left safe-right flex items-center justify-between">
     <div class="hud-pill rounded-xl px-3.5 py-2 flex items-center gap-4 text-white">
       <div class="flex flex-col">
@@ -130,16 +126,15 @@
     </div>
 
     <div class="flex items-center gap-2 pointer-events-auto">
-      <div id="hud-cheat-badge" class="hidden px-2.5 py-1 rounded-lg bg-red-600/85 border border-red-400/50 text-[10px] font-black tracking-widest text-white">
-        AIMBOT
-      </div>
+      <div id="hud-soft-badge" class="hidden px-2.5 py-1 rounded-lg bg-sky-600/85 border border-sky-300/40 text-[10px] font-black tracking-wider text-white">SOFT AIM</div>
+      <div id="hud-god-badge" class="hidden px-2.5 py-1 rounded-lg bg-red-600/90 border border-red-300/50 text-[10px] font-black tracking-widest text-white">GOD MODE</div>
       <button id="btn-pause" class="hud-pill w-10 h-10 rounded-xl flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition" title="暫停選單 (Esc / P)">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
       </button>
     </div>
   </div>
 
-  <!-- Minimal Shot Callout -->
+  <!-- Callout -->
   <div id="callout-container" class="fixed top-[20%] left-1/2 -translate-x-1/2 z-30 pointer-events-none"></div>
 
   <!-- Rim Cam Badge -->
@@ -148,13 +143,6 @@
       <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
       <span>RIM CAM</span>
     </div>
-  </div>
-
-  <!-- Wedgie Button -->
-  <div id="wedgie-prompt" class="hidden fixed bottom-44 left-1/2 -translate-x-1/2 z-30">
-    <button id="unwedge-btn" class="hud-pill px-4 py-2 rounded-xl text-xs font-bold text-red-300 border-red-500/50 hover:bg-red-500/20">
-      清除卡球 (R)
-    </button>
   </div>
 
   <!-- Charge Meters -->
@@ -193,9 +181,9 @@
   <div id="start-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#05070a]/88 backdrop-blur-md p-4">
     <div class="hud-pill max-w-md w-full rounded-2xl p-7 text-white text-center border border-white/15">
       <p class="text-[10px] tracking-[0.25em] text-orange-400 font-bold mb-2">FIBA REGULATION 28M × 15M</p>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">FPV 籃球模擬器 旗艦版</h1>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">FPV 籃球模擬器 深度擬真版</h1>
       <p class="text-xs text-slate-400 mb-6 leading-relaxed">
-        雙籃框即時自動鎖定（看你瞄哪邊） • 程序化 PBR 楓木球場與環境光反射 • 動態籃網與彈簧籃框 • 完整設定與外掛位於右上角暫停選單
+        雙籃框自動鎖定 • Procedural Foley 擬真音效與體育館殘響 • 後旋吃框與跳投最高點釋放 • 進入時所有輔助/音效皆預設關閉（可於暫停選單開啟）
       </p>
       <div class="grid grid-cols-2 gap-3 text-left text-[11px] text-slate-300 bg-black/35 rounded-xl p-4 mb-6 border border-white/5">
         <div>
@@ -219,18 +207,18 @@
     </div>
   </div>
 
-  <!-- Pause Menu (All Toggles & Controls Hidden Here) -->
+  <!-- Pause Menu -->
   <div id="pause-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#05070a]/78 backdrop-blur-md p-4">
     <div class="hud-pill max-w-md w-full rounded-2xl p-6 text-white border border-white/15 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
         <div>
           <h2 class="text-lg font-black tracking-tight">暫停選單</h2>
-          <p class="text-[11px] text-slate-400">所有系統開關與雙框傳送</p>
+          <p class="text-[11px] text-slate-400">系統開關、半輔助/外掛與雙框傳送</p>
         </div>
         <button id="btn-resume" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-bold">繼續比賽</button>
       </div>
 
-      <!-- Mode Switch -->
+      <!-- Mode -->
       <div class="mb-4">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">訓練模式</div>
         <div class="grid grid-cols-3 gap-2">
@@ -240,42 +228,50 @@
         </div>
       </div>
 
-      <!-- Feature Toggles -->
+      <!-- Toggles (ALL DEFAULT OFF) -->
       <div class="space-y-2.5 mb-5 bg-black/30 rounded-xl p-3.5 border border-white/5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold text-red-400">100% 必進外掛 (AIMBOT)</div>
-            <div class="text-[10px] text-slate-400">雙籃框全距離解析拋物線空心入網</div>
+            <div class="text-xs font-bold text-sky-300">半輔助：命中率大幅提升 (Soft Aim)</div>
+            <div class="text-[10px] text-slate-400">保留手感，背景磁吸修正約 60~75% 誤差</div>
           </div>
-          <div id="sw-cheat" class="switch"></div>
+          <div id="sw-soft" class="switch"></div>
         </div>
         <div class="h-px bg-white/5"></div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-red-400">完全外掛：100% 絕對必進 (God Mode)</div>
+            <div class="text-[10px] text-slate-400">無視距離/姿勢，全場即時解算必進拋物線</div>
+          </div>
+          <div id="sw-god" class="switch"></div>
+        </div>
+        <div class="h-px bg-white/5"></div>
+        <div class="flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-semibold text-white">輔助拋物線預覽</div>
-            <div class="text-[10px] text-slate-400">顯示目標籃框的最佳出手弧線</div>
+            <div class="text-[10px] text-slate-400">預設關閉，顯示目標籃框出手弧線</div>
           </div>
-          <div id="sw-assist" class="switch on"></div>
+          <div id="sw-assist" class="switch"></div>
         </div>
         <div class="h-px bg-white/5"></div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-semibold text-white">三分慢動作特寫 (Rim Cam)</div>
-            <div class="text-[10px] text-slate-400">遠投靠近籃框時自動切換轉播視角</div>
+            <div class="text-[10px] text-slate-400">預設關閉，遠投靠近籃框時切換特寫</div>
           </div>
-          <div id="sw-rimcam" class="switch on"></div>
+          <div id="sw-rimcam" class="switch"></div>
         </div>
         <div class="h-px bg-white/5"></div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-semibold text-white">現場音效與歡呼</div>
-            <div class="text-[10px] text-slate-400">籃框金屬聲、地板回音與刷網聲</div>
+            <div class="text-xs font-semibold text-white">現場音效與歡呼 (Foley)</div>
+            <div class="text-[10px] text-slate-400">預設關閉，開啟後播放擬真擬音與殘響</div>
           </div>
-          <div id="sw-sound" class="switch on"></div>
+          <div id="sw-sound" class="switch"></div>
         </div>
       </div>
 
-      <!-- Lighting Preset -->
+      <!-- Lighting -->
       <div class="mb-4">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">場館光影預設</div>
         <div class="grid grid-cols-2 gap-2">
@@ -284,9 +280,9 @@
         </div>
       </div>
 
-      <!-- Court Spots (Both Hoops!) -->
+      <!-- Spots -->
       <div class="mb-5">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">快速傳送（自動面向對應籃框）</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">快速傳送（雙籃框）</div>
         <div class="grid grid-cols-3 gap-1.5 text-[11px]">
           <button data-spot="n_ft" class="spot-btn menu-btn rounded-lg py-1.5">北框 罰球線</button>
           <button data-spot="n_top3" class="spot-btn menu-btn rounded-lg py-1.5">北框 弧頂三分</button>
@@ -306,8 +302,7 @@
 
   <script>
     /*************************************************************************
-     * FIBA 1:1 FPV Basketball Simulator — Flagship Final Edition
-     * Dual-Hoop Auto-Target • PMREM PBR Lighting • Zero-Plastic Textures
+     * FIBA 1:1 FPV Basketball Simulator — Deep Realism Final Edition
      *************************************************************************/
 
     const COURT = {
@@ -328,26 +323,24 @@
       gravity: -9.81,
       eyeHeight: 1.82,
       minSpeed: 3.2,
-      maxSpeed: 15.2
+      maxSpeed: 16.5
     };
 
-    // Core Three.js
     let scene, camera, renderer, hemiLight, keyLight;
     const clock = new THREE.Clock();
 
-    // Dual Hoops Storage
-    const hoops = []; // { id, name, z, boardZ, sign, pivot, spring: {angle,vel}, netLines, netNodes, netShake, waveDir }
+    const hoops = [];
     let activeTargetHoop = null;
 
-    // Player State
     const playerPos = new THREE.Vector3(0, 0, COURT.northHoopZ + 4.6);
-    let yaw = 0, pitch = 0.24;
+    let yaw = 0, pitch = 0.24, prevYaw = 0;
     const moveKeys = { fwd: false, back: false, left: false, right: false };
     const joystickVec = { x: 0, y: 0 };
-    let headBobPhase = 0;
+    let headBobPhase = 0, squeakCooldown = 0;
 
-    // Jump State
-    let jumpState = 'grounded', jumpY = 0, jumpVelY = 0, jumpCharge = 0, jumpChargeStart = 0;
+    // Jump & Apex Tracking
+    let jumpState = 'grounded', jumpY = 0, jumpVelY = 0, prevJumpVelY = 0, jumpCharge = 0, jumpChargeStart = 0;
+    let landingDip = 0, isAtJumpApex = false;
 
     // Ball & Hands
     let ballMesh, handGroup, leftHandRig, rightHandRig;
@@ -365,18 +358,16 @@
     let arcLine, swishParticles;
     const particleVels = [];
 
-    // Game State & Settings
-    let paused = false;
-    let gameMode = 'free'; // 'free' | 'timed' | 'streak'
-    let modeTimer = 60;
-    const settings = { cheat: false, assist: true, rimCam: true, sound: true };
+    // Game & Settings (ALL DEFAULT OFF)
+    let paused = false, gameMode = 'free', modeTimer = 60;
+    const settings = { softAim: false, godMode: false, assist: false, rimCam: false, sound: false };
     const stats = { score: 0, made: 0, attempts: 0, streak: 0 };
-    let shotTracker = { hitRim: false, hitBackboard: false, scored: false, rimBounceCount: 0, targetHoop: null, isThree: false };
+    let shotTracker = { hitRim: false, hitBackboard: false, scored: false, rimBounceCount: 0, targetHoop: null, isThree: false, netDragApplied: false };
 
-    // Audio
-    let audioCtx = null;
+    // Audio Foley Engine
+    let audioCtx = null, reverbNode = null, pinkNoiseBuffer = null;
 
-    // Scoreboard Texture
+    // Scoreboard
     let sbCanvas, sbCtx, sbTex;
 
     // DOM
@@ -384,7 +375,8 @@
     const elPct = document.getElementById('hud-pct');
     const elDist = document.getElementById('hud-dist');
     const elTarget = document.getElementById('hud-target');
-    const elCheatBadge = document.getElementById('hud-cheat-badge');
+    const elSoftBadge = document.getElementById('hud-soft-badge');
+    const elGodBadge = document.getElementById('hud-god-badge');
     const elPowerWrap = document.getElementById('power-bar-wrap');
     const elPowerFill = document.getElementById('power-fill');
     const elSweetSpot = document.getElementById('sweet-spot');
@@ -393,123 +385,210 @@
     const elCallout = document.getElementById('callout-container');
     const elRimBadge = document.getElementById('rim-cam-badge');
     const elCrosshair = document.getElementById('crosshair');
-    const elWedgie = document.getElementById('wedgie-prompt');
     const elPause = document.getElementById('pause-overlay');
 
     // =========================================================================
-    // 1. Procedural Studio Environment Map (Eliminates Plastic Look)
+    // 1. Procedural Foley Synthesis (Gym Reverb + Pink Noise + Real Impacts)
+    // =========================================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+
+        // Build Gym Impulse Response (ConvolverNode)
+        const sr = audioCtx.sampleRate;
+        const irLen = Math.floor(sr * 1.35);
+        const irBuf = audioCtx.createBuffer(2, irLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = irBuf.getChannelData(ch);
+          for (let i = 0; i < irLen; i++) {
+            const t = i / irLen;
+            const early = (i < sr * 0.08 && i % 37 === 0) ? 0.55 : 0;
+            d[i] = ((Math.random() * 2 - 1) * Math.pow(1 - t, 2.8) + early) * 0.32;
+          }
+        }
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = irBuf;
+
+        // Build Pink Noise Buffer (Paul Kellet approximation)
+        const pLen = sr * 1.5;
+        pinkNoiseBuffer = audioCtx.createBuffer(1, pLen, sr);
+        const pd = pinkNoiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < pLen; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.05;
+          b6 = w * 0.115926;
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playFoley(type, intensity = 1.0) {
+      if (!settings.sound || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const k = Math.min(1.3, Math.max(0.12, intensity));
+      const jitter = 0.94 + Math.random() * 0.12;
+
+      try {
+        if (type === 'dribble' || type === 'floor') {
+          // 1. Low-frequency leather resonance pitch drop (118Hz -> 54Hz)
+          const sub = audioCtx.createOscillator(), subG = audioCtx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(118 * jitter, now);
+          sub.frequency.exponentialRampToValueAtTime(54 * jitter, now + 0.11);
+          subG.gain.setValueAtTime(0.68 * k, now);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          sub.connect(subG); subG.connect(audioCtx.destination);
+          if (reverbNode) { const revG = audioCtx.createGain(); revG.gain.value = 0.28; subG.connect(revG); revG.connect(reverbNode); reverbNode.connect(audioCtx.destination); }
+          sub.start(now); sub.stop(now + 0.15);
+
+          // 2. Short mid-high leather transient click
+          const click = audioCtx.createBufferSource(); click.buffer = pinkNoiseBuffer;
+          const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1450 * jitter; bp.Q.value = 2.4;
+          const cg = audioCtx.createGain(); cg.gain.setValueAtTime(0.32 * k, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+          click.connect(bp); bp.connect(cg); cg.connect(audioCtx.destination);
+          click.start(now, Math.random() * 0.5, 0.035);
+        } else if (type === 'rim') {
+          // Non-harmonic steel rim partials + spring rattle
+          [286, 443, 691, 1087].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            const f = freq * (0.97 + Math.random() * 0.06);
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.89, now + 0.28);
+            const amp = (idx === 0 ? 0.34 : 0.16 / (idx * 0.75)) * k;
+            g.gain.setValueAtTime(amp, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.22 + idx * 0.05);
+            osc.connect(g); g.connect(audioCtx.destination);
+            if (reverbNode) { const rg = audioCtx.createGain(); rg.gain.value = 0.35; g.connect(rg); rg.connect(reverbNode); reverbNode.connect(audioCtx.destination); }
+            osc.start(now); osc.stop(now + 0.42);
+          });
+        } else if (type === 'backboard') {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(165 * jitter, now); osc.frequency.exponentialRampToValueAtTime(62, now + 0.12);
+          g.gain.setValueAtTime(0.45 * k, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(g); g.connect(audioCtx.destination);
+          if (reverbNode) { const rg = audioCtx.createGain(); rg.gain.value = 0.3; g.connect(rg); rg.connect(reverbNode); reverbNode.connect(audioCtx.destination); }
+          osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'swish') {
+          // Two-stage Pink Noise bandpass sweep (net entry + tail exit)
+          const stage = (delay, dur, fStart, fEnd, gainVal) => {
+            const src = audioCtx.createBufferSource(); src.buffer = pinkNoiseBuffer;
+            const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.8;
+            bp.frequency.setValueAtTime(fStart * jitter, now + delay);
+            bp.frequency.exponentialRampToValueAtTime(fEnd * jitter, now + delay + dur);
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.001, now + delay);
+            g.gain.linearRampToValueAtTime(gainVal * k, now + delay + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+            src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+            if (reverbNode) { const rg = audioCtx.createGain(); rg.gain.value = 0.22; g.connect(rg); rg.connect(reverbNode); reverbNode.connect(audioCtx.destination); }
+            src.start(now + delay, Math.random() * 0.4, dur + 0.04);
+          };
+          stage(0.0, 0.16, 2600, 1450, 0.62);
+          stage(0.11, 0.20, 2100, 980, 0.50);
+        } else if (type === 'squeak') {
+          // High-resonance rubber-on-maple sneaker squeak
+          const src = audioCtx.createBufferSource(); src.buffer = pinkNoiseBuffer;
+          const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 16;
+          const baseF = (2750 + Math.random() * 850) * jitter;
+          bp.frequency.setValueAtTime(baseF, now);
+          bp.frequency.exponentialRampToValueAtTime(baseF * 1.18, now + 0.045);
+          bp.frequency.exponentialRampToValueAtTime(baseF * 0.92, now + 0.11);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.16 * k, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+          src.start(now, Math.random() * 0.5, 0.13);
+        } else if (type === 'cheer') {
+          const src = audioCtx.createBufferSource(); src.buffer = pinkNoiseBuffer;
+          const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 920;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.26 * k, now + 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+          src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+          if (reverbNode) { const rg = audioCtx.createGain(); rg.gain.value = 0.45; g.connect(rg); rg.connect(reverbNode); reverbNode.connect(audioCtx.destination); }
+          src.start(now, 0, 1.1);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. Environment Map & Enhanced PBR Maple/Leather Textures
     // =========================================================================
     function buildEnvironmentMap() {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x0b0f17);
+      envScene.background = new THREE.Color(0x090d14);
 
-      // Overhead arena light banks for realistic specular reflections on maple & rims
-      const bankGeo = new THREE.PlaneGeometry(18, 2.5);
+      const bankGeo = new THREE.PlaneGeometry(18, 2.4);
       const bankMat = new THREE.MeshBasicMaterial({ color: 0xfff5e4, side: THREE.DoubleSide });
-      [-8, 0, 8].forEach(z => {
+      [-9, 0, 9].forEach(z => {
         const b = new THREE.Mesh(bankGeo, bankMat);
-        b.rotation.x = Math.PI / 2;
-        b.position.set(0, 12, z);
-        envScene.add(b);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 11.5, z); envScene.add(b);
       });
-      const sideGlow = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide }));
-      sideGlow.rotation.y = Math.PI / 2; sideGlow.position.set(-16, 4, 0); envScene.add(sideGlow);
-      const sideGlow2 = sideGlow.clone(); sideGlow2.position.x = 16; envScene.add(sideGlow2);
+      const redGlow = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.5), new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide }));
+      redGlow.position.set(0, 3.6, -12.8); envScene.add(redGlow);
+      const redGlowS = redGlow.clone(); redGlowS.position.z = 12.8; envScene.add(redGlowS);
 
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
       pmrem.dispose();
     }
 
-    // =========================================================================
-    // 2. High-Craft PBR Textures (Maple Court + Cowhide Basketball)
-    // =========================================================================
     function createCourtTextures() {
       const W = 1536, H = 2868;
       const sx = W / 15.0, sz = H / 28.0;
-      const toX = x => (x + 7.5) * sx;
-      const toY = z => (z + 14.0) * sz;
+      const toX = x => (x + 7.5) * sx, toY = z => (z + 14.0) * sz;
 
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const ctx = c.getContext('2d');
       const rc = document.createElement('canvas'); rc.width = W; rc.height = H;
       const rctx = rc.getContext('2d');
-      rctx.fillStyle = '#4c4c4c'; rctx.fillRect(0, 0, W, H);
+      rctx.fillStyle = '#383838'; rctx.fillRect(0, 0, W, H);
 
       const plankW = 14;
       for (let x = 0; x < W; x += plankW) {
         let y = ((x / plankW) % 3) * -80;
         while (y < H) {
-          const ph = 130 + Math.random() * 120;
-          const s = (Math.random() - 0.5) * 28;
+          const ph = 130 + Math.random() * 120, s = (Math.random() - 0.5) * 28;
           ctx.fillStyle = `rgb(${194 + s}, ${140 + s * 0.78}, ${82 + s * 0.52})`;
           ctx.fillRect(x, y, plankW - 1, ph - 1);
-          // fine wood fibers
-          ctx.strokeStyle = 'rgba(90, 48, 16, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x + 3 + Math.random() * 7, y);
-          ctx.lineTo(x + 3 + Math.random() * 7, y + ph);
-          ctx.stroke();
-
-          const rv = 58 + Math.floor(Math.random() * 32);
-          rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
-          rctx.fillRect(x, y, plankW - 1, ph - 1);
+          ctx.strokeStyle = 'rgba(90, 48, 16, 0.14)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x + 4 + Math.random() * 6, y); ctx.lineTo(x + 4 + Math.random() * 6, y + ph); ctx.stroke();
+          const rv = 44 + Math.floor(Math.random() * 28);
+          rctx.fillStyle = `rgb(${rv},${rv},${rv})`; rctx.fillRect(x, y, plankW - 1, ph - 1);
           y += ph;
         }
       }
 
-      // Subtle sneaker scuff marks in the paint & free-throw area
-      ctx.strokeStyle = 'rgba(20, 20, 24, 0.12)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 90; i++) {
-        const sx0 = toX((Math.random() - 0.5) * 11);
-        const sy0 = toY((Math.random() - 0.5) * 24);
-        ctx.beginPath();
-        ctx.moveTo(sx0, sy0);
-        ctx.lineTo(sx0 + (Math.random() - 0.5) * 22, sy0 + (Math.random() - 0.5) * 22);
-        ctx.stroke();
-      }
-
       const drawHalf = (sign) => {
-        const baseZ = sign * 14.0, hoopZ = sign * 12.425, keyDepth = 5.8, keyW = 4.9;
-        const ftZ = baseZ - sign * keyDepth;
-
-        // Matte deep navy paint
-        ctx.fillStyle = '#152542';
-        ctx.fillRect(toX(-keyW / 2), sign < 0 ? toY(baseZ) : toY(ftZ), keyW * sx, keyDepth * sz);
-        rctx.fillStyle = '#7a7a7a';
-        rctx.fillRect(toX(-keyW / 2), sign < 0 ? toY(baseZ) : toY(ftZ), keyW * sx, keyDepth * sz);
-
-        ctx.strokeStyle = 'rgba(244,244,245,0.92)';
-        ctx.lineWidth = 0.055 * sx;
+        const baseZ = sign * 14.0, hoopZ = sign * 12.425, keyDepth = 5.8, keyW = 4.9, ftZ = baseZ - sign * keyDepth;
+        ctx.fillStyle = '#152542'; ctx.fillRect(toX(-keyW / 2), sign < 0 ? toY(baseZ) : toY(ftZ), keyW * sx, keyDepth * sz);
+        rctx.fillStyle = '#686868'; rctx.fillRect(toX(-keyW / 2), sign < 0 ? toY(baseZ) : toY(ftZ), keyW * sx, keyDepth * sz);
+        ctx.strokeStyle = 'rgba(244,244,245,0.92)'; ctx.lineWidth = 0.055 * sx;
         ctx.strokeRect(toX(-keyW / 2), sign < 0 ? toY(baseZ) : toY(ftZ), keyW * sx, keyDepth * sz);
-
         ctx.beginPath(); ctx.arc(toX(0), toY(ftZ), 1.8 * sx, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(toX(0), toY(hoopZ), 1.25 * sx, sign < 0 ? 0 : Math.PI, sign < 0 ? Math.PI : Math.PI * 2); ctx.stroke();
-
-        // 3-Point arc
-        const cornerX = 6.6;
-        const cornerZ = hoopZ - sign * Math.sqrt(6.75 * 6.75 - cornerX * cornerX);
-        ctx.beginPath();
-        ctx.moveTo(toX(-cornerX), toY(baseZ)); ctx.lineTo(toX(-cornerX), toY(cornerZ));
-        const a1 = Math.atan2(cornerZ - hoopZ, -cornerX), a2 = Math.atan2(cornerZ - hoopZ, cornerX);
-        ctx.arc(toX(0), toY(hoopZ), 6.75 * sx, a1, a2, sign < 0);
-        ctx.lineTo(toX(cornerX), toY(baseZ));
-        ctx.stroke();
+        const cornerX = 6.6, cornerZ = hoopZ - sign * Math.sqrt(6.75 * 6.75 - cornerX * cornerX);
+        ctx.beginPath(); ctx.moveTo(toX(-cornerX), toY(baseZ)); ctx.lineTo(toX(-cornerX), toY(cornerZ));
+        ctx.arc(toX(0), toY(hoopZ), 6.75 * sx, Math.atan2(cornerZ - hoopZ, -cornerX), Math.atan2(cornerZ - hoopZ, cornerX), sign < 0);
+        ctx.lineTo(toX(cornerX), toY(baseZ)); ctx.stroke();
       };
       drawHalf(-1); drawHalf(1);
 
-      // Center line & circle
       ctx.beginPath(); ctx.moveTo(toX(-7.5), toY(0)); ctx.lineTo(toX(7.5), toY(0)); ctx.stroke();
-      ctx.fillStyle = '#152542';
-      ctx.beginPath(); ctx.arc(toX(0), toY(0), 1.8 * sx, 0, Math.PI * 2); ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = `900 ${Math.round(0.75 * sx)}px Inter, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('FIBA', toX(0), toY(0));
-
+      ctx.fillStyle = '#152542'; ctx.beginPath(); ctx.arc(toX(0), toY(0), 1.8 * sx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.font = `900 ${Math.round(0.75 * sx)}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FIBA', toX(0), toY(0));
       ctx.strokeRect(3, 3, W - 6, H - 6);
 
       const map = new THREE.CanvasTexture(c); map.anisotropy = 8;
@@ -518,104 +597,28 @@
     }
 
     function createBasketballTextures() {
-      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
-      const ctx = c.getContext('2d');
-      const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 512;
-      const bctx = bc.getContext('2d');
-
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const ctx = c.getContext('2d');
+      const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 512; const bctx = bc.getContext('2d');
       ctx.fillStyle = '#be4912'; ctx.fillRect(0, 0, 1024, 512);
       bctx.fillStyle = '#606060'; bctx.fillRect(0, 0, 1024, 512);
-
-      // Cowhide pebbles
-      for (let i = 0; i < 32000; i++) {
+      for (let i = 0; i < 30000; i++) {
         const x = Math.random() * 1024, y = Math.random() * 512;
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(235,145,85,0.2)' : 'rgba(55,18,0,0.22)';
-        ctx.fillRect(x, y, 2, 2);
-        bctx.fillStyle = Math.random() > 0.5 ? '#a8a8a8' : '#303030';
-        bctx.fillRect(x, y, 2, 2);
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(235,145,85,0.2)' : 'rgba(55,18,0,0.22)'; ctx.fillRect(x, y, 2, 2);
+        bctx.fillStyle = Math.random() > 0.5 ? '#a8a8a8' : '#303030'; bctx.fillRect(x, y, 2, 2);
       }
-
-      // Deep matte black rubber channels
-      const drawSeams = (target, color, lw) => {
-        target.strokeStyle = color; target.lineWidth = lw;
-        target.beginPath(); target.moveTo(0, 256); target.lineTo(1024, 256); target.stroke();
-        target.beginPath();
-        target.moveTo(256, 0); target.lineTo(256, 512);
-        target.moveTo(512, 0); target.lineTo(512, 512);
-        target.moveTo(768, 0); target.lineTo(768, 512);
-        target.stroke();
-        target.beginPath(); target.arc(256, 256, 184, -Math.PI / 2, Math.PI / 2); target.stroke();
-        target.beginPath(); target.arc(768, 256, 184, Math.PI / 2, -Math.PI / 2); target.stroke();
+      const seams = (t, col, lw) => {
+        t.strokeStyle = col; t.lineWidth = lw;
+        t.beginPath(); t.moveTo(0, 256); t.lineTo(1024, 256); t.stroke();
+        t.beginPath(); t.moveTo(256, 0); t.lineTo(256, 512); t.moveTo(512, 0); t.lineTo(512, 512); t.moveTo(768, 0); t.lineTo(768, 512); t.stroke();
+        t.beginPath(); t.arc(256, 256, 184, -Math.PI / 2, Math.PI / 2); t.stroke();
+        t.beginPath(); t.arc(768, 256, 184, Math.PI / 2, -Math.PI / 2); t.stroke();
       };
-      drawSeams(ctx, '#16110e', 9);
-      drawSeams(bctx, '#000000', 11);
-
-      const map = new THREE.CanvasTexture(c); map.anisotropy = 4;
-      const bumpMap = new THREE.CanvasTexture(bc);
-      return { map, bumpMap };
+      seams(ctx, '#16110e', 9); seams(bctx, '#000000', 11);
+      return { map: new THREE.CanvasTexture(c), bumpMap: new THREE.CanvasTexture(bc) };
     }
 
     // =========================================================================
-    // 3. Audio Engine (Web Audio API)
-    // =========================================================================
-    function initAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playSound(type, intensity = 1.0) {
-      if (!settings.sound || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const vol = Math.min(1, Math.max(0.08, intensity));
-      try {
-        if (type === 'floor' || type === 'dribble') {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.13);
-          g.gain.setValueAtTime(0.5 * vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
-        } else if (type === 'rim') {
-          [295, 470, 720].forEach((fr, i) => {
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = i === 0 ? 'square' : 'triangle';
-            o.frequency.setValueAtTime(fr + Math.random() * 14, now);
-            o.frequency.exponentialRampToValueAtTime(fr * 0.78, now + 0.22);
-            g.gain.setValueAtTime((i === 0 ? 0.1 : 0.22) * vol, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-            o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.25);
-          });
-        } else if (type === 'backboard') {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(185, now); o.frequency.exponentialRampToValueAtTime(75, now + 0.12);
-          g.gain.setValueAtTime(0.38 * vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.14);
-        } else if (type === 'swish') {
-          const len = Math.floor(audioCtx.sampleRate * 0.34);
-          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.32));
-          const s = audioCtx.createBufferSource(); s.buffer = buf;
-          const f = audioCtx.createBiquadFilter(); f.type = 'bandpass';
-          f.frequency.setValueAtTime(2800, now); f.frequency.exponentialRampToValueAtTime(1150, now + 0.3); f.Q.value = 1.3;
-          const g = audioCtx.createGain(); g.gain.setValueAtTime(0.55 * vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          s.connect(f); f.connect(g); g.connect(audioCtx.destination); s.start(now);
-        } else if (type === 'cheer') {
-          const len = Math.floor(audioCtx.sampleRate * 0.9);
-          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-          const s = audioCtx.createBufferSource(); s.buffer = buf;
-          const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 880;
-          const g = audioCtx.createGain(); g.gain.setValueAtTime(0.16 * vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
-          s.connect(f); f.connect(g); g.connect(audioCtx.destination); s.start(now);
-        }
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 4. Scene, Arena, Scoreboard & Dual Full-Physics Hoops
+    // 3. Scene, Dual Hoops, Jumbotron & Reflections
     // =========================================================================
     function initScene() {
       const container = document.getElementById('game-container');
@@ -627,25 +630,25 @@
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
       container.appendChild(renderer.domElement);
 
       buildEnvironmentMap();
 
-      hemiLight = new THREE.HemisphereLight(0xf6eee3, 0x161f2e, 0.72);
-      scene.add(hemiLight);
-
-      keyLight = new THREE.DirectionalLight(0xfff5e6, 1.35);
-      keyLight.position.set(6, 18, 5);
-      keyLight.castShadow = true;
+      hemiLight = new THREE.HemisphereLight(0xf6eee3, 0x161f2e, 0.72); scene.add(hemiLight);
+      keyLight = new THREE.DirectionalLight(0xfff5e6, 1.38);
+      keyLight.position.set(6, 18, 5); keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(2048, 2048);
       keyLight.shadow.camera.left = -16; keyLight.shadow.camera.right = 16;
       keyLight.shadow.camera.top = 18; keyLight.shadow.camera.bottom = -18;
-      keyLight.shadow.bias = -0.0004;
-      scene.add(keyLight);
+      keyLight.shadow.bias = -0.0004; scene.add(keyLight);
+
+      // Subtle red backboard reflection pools on the maple floor
+      const poolGeo = new THREE.PlaneGeometry(2.6, 3.8);
+      const poolMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.055, depthWrite: false });
+      const pN = new THREE.Mesh(poolGeo, poolMat); pN.rotation.x = -Math.PI / 2; pN.position.set(0, 0.01, COURT.northHoopZ); scene.add(pN);
+      const pS = pN.clone(); pS.position.z = COURT.southHoopZ; scene.add(pS);
 
       buildArena();
       buildJumbotron();
@@ -663,21 +666,15 @@
 
     function buildArena() {
       const { map, roughnessMap } = createCourtTextures();
-      const apron = new THREE.Mesh(
-        new THREE.PlaneGeometry(38, 48),
-        new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.78 })
-      );
-      apron.rotation.x = -Math.PI / 2; apron.position.y = -0.006; apron.receiveShadow = true;
-      scene.add(apron);
+      const apron = new THREE.Mesh(new THREE.PlaneGeometry(38, 48), new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.78 }));
+      apron.rotation.x = -Math.PI / 2; apron.position.y = -0.006; apron.receiveShadow = true; scene.add(apron);
 
       const court = new THREE.Mesh(
         new THREE.PlaneGeometry(COURT.width, COURT.length),
-        new THREE.MeshStandardMaterial({ map, roughnessMap, roughness: 0.36, metalness: 0.08, envMapIntensity: 0.85 })
+        new THREE.MeshStandardMaterial({ map, roughnessMap, roughness: 0.28, metalness: 0.12, envMapIntensity: 1.15 })
       );
-      court.rotation.x = -Math.PI / 2; court.receiveShadow = true;
-      scene.add(court);
+      court.rotation.x = -Math.PI / 2; court.receiveShadow = true; scene.add(court);
 
-      // Arena walls & concrete pillars
       const wallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 });
       const endGeo = new THREE.PlaneGeometry(44, 16);
       const nW = new THREE.Mesh(endGeo, wallMat); nW.position.set(0, 8, -21); scene.add(nW);
@@ -686,52 +683,30 @@
       const wW = new THREE.Mesh(sideGeo, wallMat); wW.rotation.y = Math.PI / 2; wW.position.set(-17, 8, 0); scene.add(wW);
       const eW = new THREE.Mesh(sideGeo, wallMat); eW.rotation.y = -Math.PI / 2; eW.position.set(17, 8, 0); scene.add(eW);
 
-      // Subtle LED ribbon fascia along sidelines
-      const ledMat = new THREE.MeshBasicMaterial({ color: 0x1e3a8a });
-      const ledW = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.75, 28), ledMat); ledW.position.set(-9.6, 0.4, 0); scene.add(ledW);
-      const ledE = ledW.clone(); ledE.position.x = 9.6; scene.add(ledE);
-
-      // Tiered stadium bleachers
       for (let t = 0; t < 4; t++) {
         const bMat = new THREE.MeshStandardMaterial({ color: t % 2 === 0 ? 0x172033 : 0x0f172a, roughness: 0.88 });
-        const bW = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.6, 34), bMat);
-        bW.position.set(-11.2 - t * 1.2, 0.4 + t * 0.68, 0); scene.add(bW);
+        const bW = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.6, 34), bMat); bW.position.set(-11.2 - t * 1.2, 0.4 + t * 0.68, 0); scene.add(bW);
         const bE = bW.clone(); bE.position.x = 11.2 + t * 1.2; scene.add(bE);
       }
 
-      // Overhead trusses & light fixtures
       const trussMat = new THREE.MeshStandardMaterial({ color: 0x0a0f18, metalness: 0.75, roughness: 0.45 });
       const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff8eb });
       for (let z = -12; z <= 12; z += 6) {
-        const tr = new THREE.Mesh(new THREE.BoxGeometry(34, 0.34, 0.34), trussMat);
-        tr.position.set(0, 11.6, z); scene.add(tr);
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(34, 0.34, 0.34), trussMat); tr.position.set(0, 11.6, z); scene.add(tr);
         [-5, 0, 5].forEach(x => {
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.5), bulbMat);
-          panel.position.set(x, 11.35, z); scene.add(panel);
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.5), bulbMat); panel.position.set(x, 11.35, z); scene.add(panel);
         });
       }
     }
 
     function buildJumbotron() {
       sbCanvas = document.createElement('canvas'); sbCanvas.width = 512; sbCanvas.height = 192;
-      sbCtx = sbCanvas.getContext('2d');
-      sbTex = new THREE.CanvasTexture(sbCanvas);
-
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(5.6, 2.2, 5.6),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.35 })
-      );
+      sbCtx = sbCanvas.getContext('2d'); sbTex = new THREE.CanvasTexture(sbCanvas);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 5.6), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.35 }));
       frame.position.set(0, 8.8, 0); scene.add(frame);
-
-      const screenMat = new THREE.MeshBasicMaterial({ map: sbTex });
-      const sGeo = new THREE.PlaneGeometry(5.1, 1.85);
-      const dirs = [
-        [0, 0, 2.82, 0], [0, 0, -2.82, Math.PI],
-        [2.82, 0, 0, Math.PI / 2], [-2.82, 0, 0, -Math.PI / 2]
-      ];
-      dirs.forEach(([x, y, z, ry]) => {
-        const s = new THREE.Mesh(sGeo, screenMat);
-        s.position.set(x, 8.8 + y, z); s.rotation.y = ry; scene.add(s);
+      const sGeo = new THREE.PlaneGeometry(5.1, 1.85), sMat = new THREE.MeshBasicMaterial({ map: sbTex });
+      [[0,0,2.82,0],[0,0,-2.82,Math.PI],[2.82,0,0,Math.PI/2],[-2.82,0,0,-Math.PI/2]].forEach(([x,y,z,ry]) => {
+        const m = new THREE.Mesh(sGeo, sMat); m.position.set(x, 8.8 + y, z); m.rotation.y = ry; scene.add(m);
       });
     }
 
@@ -739,63 +714,36 @@
       if (!sbCtx) return;
       sbCtx.fillStyle = '#070a10'; sbCtx.fillRect(0, 0, 512, 192);
       sbCtx.strokeStyle = 'rgba(249,115,22,0.75)'; sbCtx.lineWidth = 4; sbCtx.strokeRect(4, 4, 504, 184);
-
       const pct = stats.attempts > 0 ? Math.round((stats.made / stats.attempts) * 100) : 0;
-      sbCtx.fillStyle = '#f8fafc'; sbCtx.font = 'bold 20px Inter, sans-serif'; sbCtx.textAlign = 'center';
-      sbCtx.fillText(gameMode === 'timed' ? `60S MODE • ${Math.ceil(modeTimer)}s` : (settings.cheat ? 'AIMBOT ACTIVE' : 'FIBA ARENA LIVE'), 256, 36);
-
-      sbCtx.fillStyle = '#fb923c'; sbCtx.font = '900 72px Inter, sans-serif';
-      sbCtx.fillText(`${stats.score}`, 140, 122);
-      sbCtx.fillStyle = '#94a3b8'; sbCtx.font = 'bold 18px Inter, sans-serif';
-      sbCtx.fillText('SCORE', 140, 160);
-
-      sbCtx.fillStyle = '#38bdf8'; sbCtx.font = '900 58px Inter, sans-serif';
-      sbCtx.fillText(`${pct}%`, 368, 118);
-      sbCtx.fillStyle = '#94a3b8'; sbCtx.font = 'bold 18px Inter, sans-serif';
-      sbCtx.fillText(`STREAK ${stats.streak}`, 368, 160);
-
+      const tag = settings.godMode ? 'GOD MODE 100%' : (settings.softAim ? 'SOFT AIM ASSIST' : (gameMode === 'timed' ? `60S • ${Math.ceil(modeTimer)}s` : 'FIBA ARENA'));
+      sbCtx.fillStyle = '#f8fafc'; sbCtx.font = 'bold 20px Inter, sans-serif'; sbCtx.textAlign = 'center'; sbCtx.fillText(tag, 256, 36);
+      sbCtx.fillStyle = '#fb923c'; sbCtx.font = '900 72px Inter, sans-serif'; sbCtx.fillText(`${stats.score}`, 140, 122);
+      sbCtx.fillStyle = '#94a3b8'; sbCtx.font = 'bold 18px Inter, sans-serif'; sbCtx.fillText('SCORE', 140, 160);
+      sbCtx.fillStyle = '#38bdf8'; sbCtx.font = '900 58px Inter, sans-serif'; sbCtx.fillText(`${pct}%`, 368, 118);
+      sbCtx.fillStyle = '#94a3b8'; sbCtx.font = 'bold 18px Inter, sans-serif'; sbCtx.fillText(`STREAK ${stats.streak}`, 368, 160);
       sbTex.needsUpdate = true;
     }
 
     function buildHoopAssembly(id, name, hoopZ, boardZ) {
-      const sign = hoopZ < 0 ? -1 : 1;
-      const g = new THREE.Group(); scene.add(g);
-
+      const sign = hoopZ < 0 ? -1 : 1, g = new THREE.Group(); scene.add(g);
       const steel = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.32 });
-      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.65, 0.32), steel);
-      pole.position.set(0, 1.825, boardZ + sign * 1.85); pole.castShadow = true; g.add(pole);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.05, 0.48), new THREE.MeshStandardMaterial({ color: 0x152542, roughness: 0.75 }));
-      pad.position.set(0, 1.025, boardZ + sign * 1.85); g.add(pad);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 1.9), steel);
-      arm.position.set(0, COURT.backboardCenterY - 0.1, boardZ + sign * 0.92); arm.castShadow = true; g.add(arm);
-
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.65, 0.32), steel); pole.position.set(0, 1.825, boardZ + sign * 1.85); pole.castShadow = true; g.add(pole);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.05, 0.48), new THREE.MeshStandardMaterial({ color: 0x152542, roughness: 0.75 })); pad.position.set(0, 1.025, boardZ + sign * 1.85); g.add(pad);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 1.9), steel); arm.position.set(0, COURT.backboardCenterY - 0.1, boardZ + sign * 0.92); arm.castShadow = true; g.add(arm);
       const bGeo = new THREE.BoxGeometry(COURT.backboardW, COURT.backboardH, 0.045);
       const board = new THREE.Mesh(bGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.12, reflectivity: 0.9 }));
       board.position.set(0, COURT.backboardCenterY, boardZ + sign * 0.02); g.add(board);
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bGeo), new THREE.LineBasicMaterial({ color: 0xe2e8f0 }));
-      edges.position.copy(board.position); g.add(edges);
-
-      // Shooter's box
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bGeo), new THREE.LineBasicMaterial({ color: 0xe2e8f0 })); edges.position.copy(board.position); g.add(edges);
       const redMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide });
       const sqW = 0.59, sqH = 0.45, sqT = 0.042, sqY = COURT.hoopY + 0.27, sqZ = boardZ - sign * 0.005;
       const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), redMat); m.position.set(x, y, sqZ); g.add(m); };
       bar(sqW, sqT, 0, sqY + sqH / 2); bar(sqW, sqT, 0, sqY - sqH / 2); bar(sqT, sqH, -sqW / 2, sqY); bar(sqT, sqH, sqW / 2, sqY);
 
-      // 24-second shot clock box
-      const scBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.5 }));
-      scBox.position.set(0, COURT.backboardCenterY + 0.85, boardZ + sign * 0.18); g.add(scBox);
-
-      const pivot = new THREE.Group();
-      pivot.position.set(0, COURT.hoopY, boardZ); g.add(pivot);
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(COURT.rimRadius, COURT.rimTubeRadius, 18, 48),
-        new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.85, roughness: 0.22 })
-      );
+      const pivot = new THREE.Group(); pivot.position.set(0, COURT.hoopY, boardZ); g.add(pivot);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(COURT.rimRadius, COURT.rimTubeRadius, 18, 48), new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.85, roughness: 0.22 }));
       rim.rotation.x = Math.PI / 2; rim.position.set(0, 0, hoopZ - boardZ); rim.castShadow = true; pivot.add(rim);
 
-      // Dynamic spring-mass net
-      const rings = 5, segs = 12, netH = 0.47, localZ = hoopZ - boardZ;
-      const netNodes = [];
+      const rings = 5, segs = 12, netH = 0.47, localZ = hoopZ - boardZ, netNodes = [];
       for (let r = 0; r < rings; r++) {
         const t = r / (rings - 1), rad = COURT.rimRadius * (1 - t * 0.40), y = -t * netH, row = [];
         for (let s = 0; s < segs; s++) {
@@ -809,7 +757,6 @@
       const nGeo = new THREE.BufferGeometry(); nGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const netLines = new THREE.LineSegments(nGeo, new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.92 }));
       pivot.add(netLines);
-
       return { id, name, z: hoopZ, boardZ, sign, pivot, spring: { angle: 0, vel: 0 }, netLines, netNodes, netShake: 0, waveDir: new THREE.Vector3(0, -1, 0) };
     }
 
@@ -817,14 +764,12 @@
       const f = -115 * h.spring.angle - 8.2 * h.spring.vel;
       h.spring.vel += f * dt; h.spring.angle += h.spring.vel * dt;
       h.pivot.rotation.x = Math.max(-0.18, Math.min(0.18, h.spring.angle * -h.sign));
-
       h.netShake = Math.max(0, h.netShake - dt * 1.75);
       const rings = h.netNodes.length, segs = h.netNodes[0].length, localZ = h.z - h.boardZ, time = performance.now() * 0.016;
       for (let r = 1; r < rings; r++) {
         const w = r / (rings - 1);
         for (let s = 0; s < segs; s++) {
-          const n = h.netNodes[r][s];
-          const ripple = Math.sin(time * 1.5 - r * 1.1 + s * 0.7) * h.netShake * 0.08 * w;
+          const n = h.netNodes[r][s], ripple = Math.sin(time * 1.5 - r * 1.1 + s * 0.7) * h.netShake * 0.08 * w;
           const expand = (r === rings - 1 ? 0.16 : 0.08) * Math.min(1, h.netShake * 0.85);
           const tx = n.bx + n.bx * expand + ripple + h.waveDir.x * h.netShake * 0.04 * w;
           const ty = n.by + Math.abs(ripple) * 0.5;
@@ -846,12 +791,8 @@
 
     function buildBall() {
       const { map, bumpMap } = createBasketballTextures();
-      ballMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(COURT.ballRadius, 36, 36),
-        new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.008, roughness: 0.72, metalness: 0.04 })
-      );
-      ballMesh.castShadow = true; ballMesh.receiveShadow = true;
-      scene.add(ballMesh);
+      ballMesh = new THREE.Mesh(new THREE.SphereGeometry(COURT.ballRadius, 36, 36), new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.008, roughness: 0.72, metalness: 0.04 }));
+      ballMesh.castShadow = true; ballMesh.receiveShadow = true; scene.add(ballMesh);
     }
 
     function buildHands() {
@@ -860,32 +801,26 @@
       const sleeve = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.9 });
       const mk = (isR) => {
         const root = new THREE.Group(), wrist = new THREE.Group(); root.add(wrist);
-        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.024, 0.09), skin); wrist.add(palm);
+        wrist.add(new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.024, 0.09), skin));
         for (let i = 0; i < 4; i++) {
           const fg = new THREE.Group(); fg.position.set((i - 1.5) * 0.02, 0, -0.045);
           const fm = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.0085, i === 1 || i === 2 ? 0.068 : 0.056, 8), skin);
           fm.rotation.x = Math.PI / 2; fm.position.z = -0.03; fg.rotation.x = 0.28; fg.add(fm); wrist.add(fg);
         }
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.045, 0.34, 14), skin);
-        arm.rotation.x = Math.PI / 2 - 0.18; arm.position.set(0, -0.04, 0.19); root.add(arm);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.042, 0.05, 14), sleeve);
-        band.rotation.x = Math.PI / 2 - 0.18; band.position.set(0, -0.018, 0.095); root.add(band);
-        root.position.set(isR ? 0.12 : -0.13, -0.24, -0.4);
-        root.rotation.set(0.35, isR ? -0.16 : 0.22, isR ? -0.25 : 0.28);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.045, 0.34, 14), skin); arm.rotation.x = Math.PI / 2 - 0.18; arm.position.set(0, -0.04, 0.19); root.add(arm);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.042, 0.05, 14), sleeve); band.rotation.x = Math.PI / 2 - 0.18; band.position.set(0, -0.018, 0.095); root.add(band);
+        root.position.set(isR ? 0.12 : -0.13, -0.24, -0.4); root.rotation.set(0.35, isR ? -0.16 : 0.22, isR ? -0.25 : 0.28);
         return { root, wrist };
       };
-      leftHandRig = mk(false); rightHandRig = mk(true);
-      handGroup.add(leftHandRig.root, rightHandRig.root);
+      leftHandRig = mk(false); rightHandRig = mk(true); handGroup.add(leftHandRig.root, rightHandRig.root);
     }
 
     function buildArcAndParticles() {
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(56 * 3), 3));
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(56 * 3), 3));
       arcLine = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.18, gapSize: 0.1, transparent: true, opacity: 0.85 }));
-      scene.add(arcLine);
+      arcLine.visible = false; scene.add(arcLine);
 
-      const pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(42 * 3), 3));
+      const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(42 * 3), 3));
       swishParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.07, transparent: true, opacity: 0 }));
       scene.add(swishParticles);
       for (let i = 0; i < 42; i++) particleVels.push(new THREE.Vector3());
@@ -897,24 +832,21 @@
         attr.setXYZ(i, (Math.random() - 0.5) * 0.25, COURT.hoopY, hoop.z + (Math.random() - 0.5) * 0.25);
         particleVels[i].set((Math.random() - 0.5) * 2.4, Math.random() * 1.8 - 0.6, (Math.random() - 0.5) * 2.4);
       }
-      attr.needsUpdate = true;
-      swishParticles.material.opacity = 1;
+      attr.needsUpdate = true; swishParticles.material.opacity = 1;
     }
 
     // =========================================================================
-    // 5. Dual-Hoop Auto-Target & Analytic Aimbot
+    // 4. Dual-Hoop Auto-Target, Soft Aim (60-75%) & God Mode (100%)
     // =========================================================================
     function updateActiveTargetHoop() {
       const lookX = -Math.sin(yaw), lookZ = -Math.cos(yaw);
       let best = hoops[0], bestDot = -Infinity;
       for (const h of hoops) {
-        const vx = -playerPos.x, vz = h.z - playerPos.z;
-        const len = Math.hypot(vx, vz) || 1;
+        const vx = -playerPos.x, vz = h.z - playerPos.z, len = Math.hypot(vx, vz) || 1;
         const dot = (vx / len) * lookX + (vz / len) * lookZ;
         if (dot > bestDot) { bestDot = dot; best = h; }
       }
-      activeTargetHoop = best;
-      elTarget.textContent = best.name;
+      activeTargetHoop = best; elTarget.textContent = best.name;
     }
 
     function getReleasePosition() {
@@ -924,29 +856,43 @@
 
     function getOptimalShotParams(hoop = activeTargetHoop) {
       const start = getReleasePosition();
-      const dx = -start.x, dz = hoop.z - start.z;
-      const dist = Math.hypot(dx, dz);
-      const dy = COURT.hoopY - start.y;
-      const elev = Math.max(0.75, Math.min(0.98, 0.94 - Math.min(dist, 13) * 0.013));
+      const dx = -start.x, dz = hoop.z - start.z, dist = Math.hypot(dx, dz), dy = COURT.hoopY - start.y;
+      const elev = Math.max(0.75, Math.min(0.99, 0.94 - Math.min(dist, 14) * 0.012));
       const cosE = Math.cos(elev), g = Math.abs(COURT.gravity);
       const denom = 2 * cosE * cosE * (dist * Math.tan(elev) - dy);
-      if (denom <= 0.1) return { speed: 7.5, elev, sweetPct: 0.36, dist, dx, dz };
+      if (denom <= 0.1) return { speed: 8.2, elev, sweetPct: 0.37, dist, dx, dz };
       const idealSpeed = Math.sqrt((g * dist * dist) / denom);
-      const sweetPct = Math.max(0.12, Math.min(0.96, (idealSpeed - COURT.minSpeed) / (COURT.maxSpeed - COURT.minSpeed)));
+      const sweetPct = Math.max(0.08, Math.min(0.98, (idealSpeed - COURT.minSpeed) / (COURT.maxSpeed - COURT.minSpeed)));
       return { speed: idealSpeed, elev, sweetPct, dist, dx, dz };
     }
 
     function computeLaunchVelocity(power, hoop = activeTargetHoop) {
       const opt = getOptimalShotParams(hoop);
-      if (settings.cheat) {
-        // 100% AIMBOT: Analytic swish vector directly into target hoop center
-        const len = Math.hypot(opt.dx, opt.dz) || 1;
+      const len = Math.hypot(opt.dx, opt.dz) || 1;
+      const idealDirX = opt.dx / len, idealDirZ = opt.dz / len;
+      const playerDirX = -Math.sin(yaw), playerDirZ = -Math.cos(yaw);
+
+      // GOD MODE: 100% analytic swish from ANY distance/pose
+      if (settings.godMode) {
         const cosE = Math.cos(opt.elev), sinE = Math.sin(opt.elev);
-        return new THREE.Vector3((opt.dx / len) * cosE * opt.speed, sinE * opt.speed, (opt.dz / len) * cosE * opt.speed);
+        return new THREE.Vector3(idealDirX * cosE * opt.speed, sinE * opt.speed, idealDirZ * cosE * opt.speed);
       }
-      const speed = COURT.minSpeed + power * (COURT.maxSpeed - COURT.minSpeed);
-      const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
-      const cosE = Math.cos(opt.elev), sinE = Math.sin(opt.elev);
+
+      // SOFT AIM: Magnetic correction (~65-75% error reduction) while preserving natural bank/roll feel
+      let speed = COURT.minSpeed + power * (COURT.maxSpeed - COURT.minSpeed);
+      let dirX = playerDirX, dirZ = playerDirZ, elev = opt.elev;
+
+      if (settings.softAim) {
+        const blend = 0.68; // 68% angular/power assist
+        dirX = playerDirX * (1 - blend) + idealDirX * blend;
+        dirZ = playerDirZ * (1 - blend) + idealDirZ * blend;
+        const dLen = Math.hypot(dirX, dirZ) || 1; dirX /= dLen; dirZ /= dLen;
+        speed = speed * (1 - blend) + opt.speed * blend;
+        // Slight natural variance so bank shots & rim rolls still occur
+        elev += (Math.random() - 0.5) * 0.028;
+      }
+
+      const cosE = Math.cos(elev), sinE = Math.sin(elev);
       return new THREE.Vector3(dirX * cosE * speed, sinE * speed, dirZ * cosE * speed);
     }
 
@@ -955,7 +901,7 @@
       elSweetSpot.style.left = `${Math.max(0, opt.sweetPct * 100 - 4.5)}%`;
       if (!settings.assist || (ballState !== 'held' && ballState !== 'dribbling')) { arcLine.visible = false; return; }
       arcLine.visible = true;
-      arcLine.material.color.setHex(settings.cheat ? 0xef4444 : 0x38bdf8);
+      arcLine.material.color.setHex(settings.godMode ? 0xef4444 : (settings.softAim ? 0x38bdf8 : 0xfbbf24));
       const start = getReleasePosition(), vel = computeLaunchVelocity(isChargingShot ? chargePower : opt.sweetPct, activeTargetHoop);
       const attr = arcLine.geometry.attributes.position;
       for (let i = 0; i < attr.count; i++) {
@@ -966,7 +912,7 @@
     }
 
     // =========================================================================
-    // 6. Gameplay Actions & Dual-Hoop Physics
+    // 5. Physics (Backspin Rim-Eat, Net Drag, Jump Apex Release)
     // =========================================================================
     function showCallout(text, color = 'text-amber-300') {
       const d = document.createElement('div');
@@ -977,7 +923,12 @@
 
     function triggerDribble() { if (ballState === 'held' && !paused) { initAudio(); ballState = 'dribbling'; dribbleTimer = 0; dribbleHitFloor = false; } }
     function startJump() { if (jumpState === 'grounded' && !paused) { initAudio(); jumpState = 'charging'; jumpChargeStart = performance.now(); jumpCharge = 0; elJumpWrap.style.opacity = '1'; document.getElementById('jump-btn').classList.add('charging'); } }
-    function releaseJump() { if (jumpState !== 'charging') return; jumpState = 'airborne'; jumpVelY = 2.6 + Math.max(0.25, jumpCharge) * 2.7; elJumpWrap.style.opacity = '0'; document.getElementById('jump-btn').classList.remove('charging'); }
+    function releaseJump() {
+      if (jumpState !== 'charging') return;
+      jumpState = 'airborne'; jumpVelY = 2.65 + Math.max(0.25, jumpCharge) * 2.75;
+      elJumpWrap.style.opacity = '0'; document.getElementById('jump-btn').classList.remove('charging');
+      playFoley('squeak', 0.85);
+    }
     function startShot() { if ((ballState !== 'held' && ballState !== 'dribbling') || isChargingShot || paused) return; initAudio(); ballState = 'held'; isChargingShot = true; chargeStart = performance.now(); chargePower = 0; elPowerWrap.style.opacity = '1'; document.getElementById('shoot-btn').classList.add('charging'); }
 
     function releaseShot() {
@@ -986,19 +937,25 @@
       activeShotHoop = activeTargetHoop;
       const dist = Math.hypot(playerPos.x, playerPos.z - activeShotHoop.z);
       currentShotIsThree = dist >= COURT.threePointRadius;
+
+      // Apex bonus: releasing near the jump apex adds clean arc lift
+      const apexBonus = (jumpState === 'airborne' && Math.abs(jumpVelY) < 1.35) ? 0.24 : 0;
+
       ballState = 'flying'; flyTimer = 0; releaseAnimTime = 0.45;
       ballPos.copy(getReleasePosition());
       ballVel.copy(computeLaunchVelocity(Math.max(0.14, chargePower), activeShotHoop));
-      ballAngVel.set(-12.5 * -activeShotHoop.sign, 0, 0);
-      shotTracker = { hitRim: false, hitBackboard: false, scored: false, rimBounceCount: 0, targetHoop: activeShotHoop, isThree: currentShotIsThree };
+      if (!settings.godMode) ballVel.y += apexBonus;
+
+      // Real backspin angular velocity
+      ballAngVel.set(-14.5 * -activeShotHoop.sign, 0, 0);
+      shotTracker = { hitRim: false, hitBackboard: false, scored: false, rimBounceCount: 0, targetHoop: activeShotHoop, isThree: currentShotIsThree, netDragApplied: false };
       stats.attempts++; updateStatsUI(); updateScoreboardCanvas();
     }
 
     function resetBallToHand() {
       ballState = 'held'; isChargingShot = false; chargePower = 0; flyTimer = 0; isRimCamActive = false;
       elRimBadge.style.opacity = '0'; elCrosshair.style.opacity = '0.7'; elPowerWrap.style.opacity = '0';
-      document.getElementById('shoot-btn').classList.remove('charging'); elWedgie.classList.add('hidden');
-      handGroup.visible = true;
+      document.getElementById('shoot-btn').classList.remove('charging'); handGroup.visible = true;
     }
 
     function updatePhysics(dt) {
@@ -1018,24 +975,27 @@
         ballPos.addScaledVector(ballVel, sdt);
         ballMesh.rotation.x += ballAngVel.x * sdt;
 
-        // Floor
-        if (ballPos.y - COURT.ballRadius < 0) {
-          ballPos.y = COURT.ballRadius;
-          if (Math.abs(ballVel.y) > 0.8) playSound('floor', Math.min(1, Math.abs(ballVel.y) / 7));
-          ballVel.y = -ballVel.y * 0.76; ballVel.x *= 0.88; ballVel.z *= 0.88;
+        // Net drag damping after scoring
+        if (shotTracker.scored && !shotTracker.netDragApplied && ballPos.y < COURT.hoopY - 0.14 && ballPos.y > COURT.hoopY - 0.55) {
+          shotTracker.netDragApplied = true;
+          ballVel.x *= 0.42; ballVel.y *= 0.52; ballVel.z *= 0.42;
         }
 
-        // Check collision against BOTH hoops
+        if (ballPos.y - COURT.ballRadius < 0) {
+          ballPos.y = COURT.ballRadius;
+          if (Math.abs(ballVel.y) > 0.8) playFoley('floor', Math.min(1.2, Math.abs(ballVel.y) / 6.5));
+          ballVel.y = -ballVel.y * 0.74; ballVel.x *= 0.88; ballVel.z *= 0.88;
+        }
+
         for (const h of hoops) {
           const inBX = Math.abs(ballPos.x) <= COURT.backboardW / 2 + COURT.ballRadius * 0.6;
           const inBY = Math.abs(ballPos.y - COURT.backboardCenterY) <= COURT.backboardH / 2 + COURT.ballRadius * 0.6;
-          const hitFront = h.sign < 0
-            ? (ballPos.z - COURT.ballRadius < h.boardZ && ballPos.z > h.boardZ - 0.16 && ballVel.z < 0)
-            : (ballPos.z + COURT.ballRadius > h.boardZ && ballPos.z < h.boardZ + 0.16 && ballVel.z > 0);
+          const hitFront = h.sign < 0 ? (ballPos.z - COURT.ballRadius < h.boardZ && ballPos.z > h.boardZ - 0.16 && ballVel.z < 0) : (ballPos.z + COURT.ballRadius > h.boardZ && ballPos.z < h.boardZ + 0.16 && ballVel.z > 0);
           if (inBX && inBY && hitFront) {
             ballPos.z = h.boardZ - h.sign * COURT.ballRadius;
-            ballVel.z = -ballVel.z * 0.60; ballVel.y *= 0.85;
-            shotTracker.hitBackboard = true; playSound('backboard', Math.min(1, Math.abs(ballVel.z) / 5));
+            // Backspin absorbs horizontal rebound slightly ("eating" the glass)
+            ballVel.z = -ballVel.z * 0.52; ballVel.y *= 0.84;
+            shotTracker.hitBackboard = true; playFoley('backboard', Math.min(1.2, Math.abs(ballVel.z) / 5));
           }
 
           const dx = ballPos.x, dz = ballPos.z - h.z, hDist = Math.hypot(dx, dz);
@@ -1047,16 +1007,18 @@
               const n = toB.normalize(), vDotN = ballVel.dot(n);
               if (vDotN < 0) {
                 ballPos.addScaledVector(n, minD - dist);
-                ballVel.addScaledVector(n, -1.62 * vDotN);
-                ballVel.x *= 0.94; ballVel.z *= 0.94;
+                // Backspin friction pulls ball inward toward hoop center instead of dead rubber bounce
+                ballVel.addScaledVector(n, -1.48 * vDotN);
+                ballVel.x += (-ballPos.x) * 0.45;
+                ballVel.z += (h.z - ballPos.z) * 0.45;
+                ballVel.x *= 0.90; ballVel.z *= 0.90;
                 h.spring.vel += Math.min(3.8, Math.abs(vDotN) * 0.6);
                 shotTracker.hitRim = true; shotTracker.rimBounceCount++;
-                playSound('rim', Math.min(1, Math.abs(vDotN) / 4.5));
+                playFoley('rim', Math.min(1.25, Math.abs(vDotN) / 4.2));
               }
             }
           }
 
-          // Swish / Score detection
           if (!shotTracker.scored && prevY >= COURT.hoopY - 0.02 && ballPos.y < COURT.hoopY - 0.02 && ballVel.y < 0 && hDist < COURT.rimRadius - 0.01) {
             shotTracker.scored = true;
             const pts = Math.hypot(playerPos.x, playerPos.z - h.z) >= COURT.threePointRadius ? 3 : 2;
@@ -1066,9 +1028,9 @@
             updateStatsUI(); updateScoreboardCanvas();
             if (!shotTracker.hitRim && !shotTracker.hitBackboard) {
               showCallout(pts === 3 ? '三分空心刷網 +3' : '空心刷網 +2', 'text-emerald-400');
-              playSound('swish', 1); setTimeout(() => playSound('cheer', 0.9), 80);
+              playFoley('swish', 1.05); setTimeout(() => playFoley('cheer', 0.95), 80);
             } else {
-              showCallout(`進球得分 +${pts}`, 'text-amber-300'); playSound('swish', 0.85);
+              showCallout(`進球得分 +${pts}`, 'text-amber-300'); playFoley('swish', 0.85);
             }
           }
         }
@@ -1093,7 +1055,7 @@
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
       if (ballState === 'dribbling') {
         dribbleTimer += dt; const p = dribbleTimer / 0.54;
-        if (p >= 0.48 && !dribbleHitFloor) { dribbleHitFloor = true; playSound('dribble', 0.9); }
+        if (p >= 0.48 && !dribbleHitFloor) { dribbleHitFloor = true; playFoley('dribble', 0.95); }
         const bounce = Math.sin(p * Math.PI);
         const dPos = camera.position.clone().addScaledVector(fwd, 0.52).addScaledVector(right, 0.14);
         dPos.y = Math.max(COURT.ballRadius, (camera.position.y - 0.22) * (1 - bounce * 0.98));
@@ -1102,7 +1064,7 @@
         if (dribbleTimer >= 0.54) ballState = 'held';
         return;
       }
-      const sinkY = isChargingShot ? -0.075 * chargePower : Math.sin(breathTime * 2.2) * 0.005;
+      const sinkY = isChargingShot ? -0.075 * chargePower : Math.sin(breathTime * 2.2) * 0.006;
       ballMesh.position.copy(camera.position.clone().addScaledVector(fwd, 0.45).addScaledVector(up, -0.18 + sinkY));
       ballMesh.rotation.copy(camera.rotation);
       if (releaseAnimTime > 0) {
@@ -1118,38 +1080,56 @@
     }
 
     function updatePlayerAndCamera(dt) {
+      squeakCooldown = Math.max(0, squeakCooldown - dt);
+      landingDip = Math.max(0, landingDip - dt * 1.6);
+
       if (!paused) {
         const moveZ = (moveKeys.fwd ? 1 : 0) - (moveKeys.back ? 1 : 0) - joystickVec.y;
         const moveX = (moveKeys.right ? 1 : 0) - (moveKeys.left ? 1 : 0) + joystickVec.x;
-        if (Math.hypot(moveX, moveZ) > 0.08) {
+        const moving = Math.hypot(moveX, moveZ) > 0.08;
+        if (moving) {
           const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw), rgtX = Math.cos(yaw), rgtZ = -Math.sin(yaw);
           playerPos.x = Math.max(-7.1, Math.min(7.1, playerPos.x + (fwdX * moveZ + rgtX * moveX) * 4.0 * dt));
           playerPos.z = Math.max(COURT.northHoopZ + 1.2, Math.min(COURT.southHoopZ - 1.2, playerPos.z + (fwdZ * moveZ + rgtZ * moveX) * 4.0 * dt));
           headBobPhase += dt * 9.5;
+          if (jumpState === 'grounded' && squeakCooldown === 0 && Math.random() < 0.06) {
+            playFoley('squeak', 0.45); squeakCooldown = 0.55;
+          }
         }
+        // Sharp turn sneaker squeak
+        if (Math.abs(yaw - prevYaw) > 0.065 && squeakCooldown === 0 && jumpState === 'grounded') {
+          playFoley('squeak', 0.65); squeakCooldown = 0.42;
+        }
+        prevYaw = yaw;
+
         if (jumpState === 'charging') {
           jumpCharge = Math.min(1, ((performance.now() - jumpChargeStart) / 1000) / 0.5);
           elJumpFill.style.width = `${Math.round(jumpCharge * 100)}%`;
         } else if (jumpState === 'airborne') {
+          prevJumpVelY = jumpVelY;
           jumpVelY += COURT.gravity * dt; jumpY += jumpVelY * dt;
-          if (jumpY <= 0) { jumpY = 0; jumpVelY = 0; jumpState = 'grounded'; }
+          isAtJumpApex = Math.abs(jumpVelY) < 1.35;
+          if (jumpY <= 0) {
+            landingDip = Math.min(0.18, Math.abs(prevJumpVelY) * 0.032);
+            playFoley('squeak', 0.9);
+            jumpY = 0; jumpVelY = 0; jumpState = 'grounded'; isAtJumpApex = false;
+          }
         }
       }
 
-      updateActiveTargetHoop();
-      updateStatsUI();
+      updateActiveTargetHoop(); updateStatsUI();
 
       if (isRimCamActive && activeShotHoop) {
         const tPos = new THREE.Vector3(1.8, COURT.hoopY + 0.55, activeShotHoop.z - activeShotHoop.sign * 2.4);
         const tLook = new THREE.Vector3(0, COURT.hoopY - 0.05, activeShotHoop.z);
         camPosCur.lerp(tPos, Math.min(1, dt * 6)); camLookCur.lerp(tLook, Math.min(1, dt * 8));
-        camera.position.copy(camPosCur); camera.lookAt(camLookCur);
-        return;
+        camera.position.copy(camPosCur); camera.lookAt(camLookCur); return;
       }
 
-      const crouch = jumpState === 'charging' ? -0.25 * jumpCharge : 0;
-      const bob = (Math.hypot(joystickVec.x, joystickVec.y) > 0.1 || moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right) && jumpState === 'grounded' ? Math.sin(headBobPhase) * 0.024 : 0;
-      camera.position.set(playerPos.x, COURT.eyeHeight + crouch + jumpY + bob, playerPos.z);
+      const crouch = jumpState === 'charging' ? -0.25 * jumpCharge : -landingDip;
+      const moveBob = (Math.hypot(joystickVec.x, joystickVec.y) > 0.1 || moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right) && jumpState === 'grounded' ? Math.sin(headBobPhase) * 0.024 : 0;
+      const breathBob = Math.sin(breathTime * 2.1) * 0.008;
+      camera.position.set(playerPos.x, COURT.eyeHeight + crouch + jumpY + moveBob + breathBob, playerPos.z);
       camPosCur.copy(camera.position); camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch;
     }
 
@@ -1171,46 +1151,44 @@
       elDist.textContent = `${Math.hypot(playerPos.x, playerPos.z - activeTargetHoop.z).toFixed(1)}m`;
     }
 
-    function togglePause(force) {
-      paused = typeof force === 'boolean' ? force : !paused;
-      elPause.classList.toggle('hidden', !paused);
-    }
+    function togglePause(force) { paused = typeof force === 'boolean' ? force : !paused; elPause.classList.toggle('hidden', !paused); }
 
     // =========================================================================
-    // 7. Events & Main Loop
+    // 6. Events & Main Loop
     // =========================================================================
     function bindEvents() {
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-      document.getElementById('start-btn').addEventListener('click', () => { initAudio(); document.getElementById('start-overlay').classList.add('hidden'); });
+      window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+      document.getElementById('start-btn').addEventListener('click', () => { if (settings.sound) initAudio(); document.getElementById('start-overlay').classList.add('hidden'); });
       document.getElementById('btn-pause').addEventListener('click', () => togglePause(true));
       document.getElementById('btn-resume').addEventListener('click', () => togglePause(false));
-      document.getElementById('unwedge-btn').addEventListener('click', resetBallToHand);
       document.getElementById('btn-reset-ball').addEventListener('click', () => { resetBallToHand(); togglePause(false); });
       document.getElementById('btn-reset-stats').addEventListener('click', () => { stats.score = 0; stats.made = 0; stats.attempts = 0; stats.streak = 0; modeTimer = 60; updateStatsUI(); updateScoreboardCanvas(); });
 
-      const bindSw = (id, key, isCheat = false) => {
-        const el = document.getElementById(id);
-        el.addEventListener('click', () => {
-          settings[key] = !settings[key];
-          el.classList.toggle('on', settings[key]);
-          if (isCheat) { el.classList.toggle('cheat', settings[key]); elCheatBadge.classList.toggle('hidden', !settings[key]); updateScoreboardCanvas(); }
-        });
+      const syncBadges = () => {
+        elSoftBadge.classList.toggle('hidden', !settings.softAim || settings.godMode);
+        elGodBadge.classList.toggle('hidden', !settings.godMode);
+        updateScoreboardCanvas();
       };
-      bindSw('sw-cheat', 'cheat', true); bindSw('sw-assist', 'assist'); bindSw('sw-rimcam', 'rimCam'); bindSw('sw-sound', 'sound');
 
-      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
-        gameMode = b.dataset.mode; modeTimer = 60; updateScoreboardCanvas();
-      }));
-      document.querySelectorAll('.light-btn').forEach(b => b.addEventListener('click', () => {
-        document.querySelectorAll('.light-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
-        if (b.dataset.light === 'spotlight') { hemiLight.intensity = 0.25; keyLight.intensity = 1.85; renderer.toneMappingExposure = 0.92; }
-        else { hemiLight.intensity = 0.72; keyLight.intensity = 1.35; renderer.toneMappingExposure = 1.08; }
-      }));
+      document.getElementById('sw-soft').addEventListener('click', function () {
+        settings.softAim = !settings.softAim;
+        if (settings.softAim && settings.godMode) { settings.godMode = false; document.getElementById('sw-god').classList.remove('on', 'god'); }
+        this.classList.toggle('on', settings.softAim); this.classList.toggle('soft', settings.softAim); syncBadges();
+      });
+      document.getElementById('sw-god').addEventListener('click', function () {
+        settings.godMode = !settings.godMode;
+        if (settings.godMode && settings.softAim) { settings.softAim = false; document.getElementById('sw-soft').classList.remove('on', 'soft'); }
+        this.classList.toggle('on', settings.godMode); this.classList.toggle('god', settings.godMode); syncBadges();
+      });
+      document.getElementById('sw-assist').addEventListener('click', function () { settings.assist = !settings.assist; this.classList.toggle('on', settings.assist); });
+      document.getElementById('sw-rimcam').addEventListener('click', function () { settings.rimCam = !settings.rimCam; this.classList.toggle('on', settings.rimCam); });
+      document.getElementById('sw-sound').addEventListener('click', function () {
+        settings.sound = !settings.sound; this.classList.toggle('on', settings.sound);
+        if (settings.sound) initAudio();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); gameMode = b.dataset.mode; modeTimer = 60; updateScoreboardCanvas(); }));
+      document.querySelectorAll('.light-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.light-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); if (b.dataset.light === 'spotlight') { hemiLight.intensity = 0.25; keyLight.intensity = 1.85; renderer.toneMappingExposure = 0.92; } else { hemiLight.intensity = 0.72; keyLight.intensity = 1.38; renderer.toneMappingExposure = 1.08; } }));
       document.querySelectorAll('.spot-btn').forEach(b => b.addEventListener('click', () => moveToSpot(b.dataset.spot)));
 
       window.addEventListener('keydown', e => {
@@ -1240,7 +1218,6 @@
       window.addEventListener('mousemove', e => { if (dragging && !paused) { yaw -= (e.clientX - lx) * 0.0042; pitch = Math.max(-0.5, Math.min(1.15, pitch - (e.clientY - ly) * 0.0038)); lx = e.clientX; ly = e.clientY; } });
       window.addEventListener('mouseup', () => { if (dragging) { dragging = false; releaseShot(); } });
 
-      // Touch Look & Joystick
       let lookId = null, tLx = 0, tLy = 0;
       canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (lookId === null && t.clientX >= window.innerWidth * 0.35) { lookId = t.identifier; tLx = t.clientX; tLy = t.clientY; } }, { passive: true });
       canvas.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lookId && !paused) { yaw -= (t.clientX - tLx) * 0.0055; pitch = Math.max(-0.55, Math.min(1.15, pitch - (t.clientY - tLy) * 0.005)); tLx = t.clientX; tLy = t.clientY; } }, { passive: true });
@@ -1262,24 +1239,20 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
-
       if (!paused) {
         if (gameMode === 'timed' && modeTimer > 0) {
           modeTimer = Math.max(0, modeTimer - dt);
           if (Math.floor(modeTimer) !== Math.floor(modeTimer + dt)) updateScoreboardCanvas();
           if (modeTimer === 0) showCallout(`時間到！總分 ${stats.score}`, 'text-amber-300');
         }
-
         if (isChargingShot && ballState === 'held') {
           const el = (performance.now() - chargeStart) / 1000;
           chargePower = Math.min(1, Math.max(0.1, el < 0.85 ? el / 0.85 : 0.55 + 0.45 * Math.sin(el * 2)));
           elPowerFill.style.width = `${Math.round(chargePower * 100)}%`;
         }
-
         updatePlayerAndCamera(dt);
         if (ballState === 'held' || ballState === 'dribbling') updateBallInHand(dt);
         else if (ballState === 'flying') updatePhysics(dt);
-
         hoops.forEach(h => updateHoopNetAndSpring(h, dt));
         updateAssistArc();
 
